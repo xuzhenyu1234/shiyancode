@@ -1,0 +1,194 @@
+#
+# ONE Simulator template for UAV trust management experiments
+# ------------------------------------------------------------------
+# Notes:
+# 1. This is a template for the custom trust experiment workflow.
+# 2. Class names such as TrustAwareUAVRouter / DisasterEventApplication
+#    are placeholders for the custom classes you will add later.
+# 3. Scenario.name embeds key experiment factors so batch runs create
+#    distinguishable output directories and report file names.
+#
+
+## ------------------------------------------------------------------
+## Experiment tags used in Scenario.name and report output paths
+## ------------------------------------------------------------------
+Experiment.maliciousRatio = 0.30
+Experiment.environmentStrength = 0.50
+Experiment.attackType = FALSE_INJECTION
+
+
+## ------------------------------------------------------------------
+## Scenario settings
+## ------------------------------------------------------------------
+Scenario.name = UAVTrust_M%%Experiment.maliciousRatio%%_E%%Experiment.environmentStrength%%_A%%Experiment.attackType%%
+Scenario.simulateConnections = true
+Scenario.updateInterval = 1.0
+Scenario.endTime = 7200
+Scenario.nrofHostGroups = 2
+Scenario.nrofUpdateListeners = 1
+Scenario.updateListener1 = TrustCoordinator
+
+
+## ------------------------------------------------------------------
+## Trust / environment experiment settings
+## These keys are intended for future custom classes.
+## ------------------------------------------------------------------
+Trust.tauT = 0.20
+Trust.globalTrustMaliciousThreshold = 0.20
+Trust.thetaH = 0.70
+Trust.thetaL = 0.30
+Trust.deltaSwitch = 0.05
+Trust.regionLeaderCooldown = 30
+Trust.alphaEvent = 0.30
+Trust.betaEvent = 0.50
+Trust.gammaEvent = 0.20
+Trust.aC = 0.15
+Trust.aE = 0.05
+Trust.aD = 0.10
+Trust.alphaLeader = 0.50
+Trust.betaLeader = 0.30
+Trust.gammaLeader = 0.20
+Trust.crossDomainPenalty = 0.80
+
+Attack.maliciousRatio = 0.30
+Attack.attackType = %%Experiment.attackType%%
+Attack.tauEnv = %%Experiment.environmentStrength%%
+Attack.onOffPeriod = 100
+Attack.onOffMaliciousRatio = 0.50
+
+DisasterEnvironment.omega = 0.20
+DisasterEnvironment.eta = 0.05
+DisasterEnvironment.seed = 20260430
+DisasterEnvironment.environmentStrength = %%Experiment.environmentStrength%%
+
+
+## ------------------------------------------------------------------
+## Region settings
+## R1 = moderate disaster area
+## R2 = severe disaster area
+## These boundaries can be used by custom movement/router/application code.
+## ------------------------------------------------------------------
+Region1.id = R1
+Region1.label = ModerateDisaster
+Region1.base = 0.25
+Region1.amp = 0.10
+Region1.bounds = 0,0,2000,3000
+
+Region2.id = R2
+Region2.label = SevereDisaster
+Region2.base = 0.40
+Region2.amp = 0.15
+Region2.bounds = 2000,0,4000,3000
+
+
+## ------------------------------------------------------------------
+## Interface settings
+## ------------------------------------------------------------------
+uavInterface.type = SimpleBroadcastInterface
+uavInterface.transmitSpeed = 2M
+uavInterface.transmitRange = 300
+
+
+## ------------------------------------------------------------------
+## UAV group defaults
+## ------------------------------------------------------------------
+Group.movementModel = RandomWaypoint
+Group.router = TrustAwareUAVRouter
+Group.bufferSize = 10M
+Group.waitTime = 0, 5
+Group.speed = 12, 22
+Group.msgTtl = 60
+Group.nrofInterfaces = 1
+Group.interface1 = uavInterface
+Group.nrofApplications = 1
+Group.application1 = disasterEventApp
+
+
+## ------------------------------------------------------------------
+## UAV nodes in region R1
+## ------------------------------------------------------------------
+Group1.groupID = u1
+Group1.nrofHosts = 20
+Group1.initialRegion = R1
+Group1.originalRegion = R1
+Group1.attackType = %%Experiment.attackType%%
+Group1.maliciousRatio = 0.30
+Group1.homeRegionBounds = %%Region1.bounds%%
+
+
+## ------------------------------------------------------------------
+## UAV nodes in region R2
+## ------------------------------------------------------------------
+Group2.groupID = u2
+Group2.nrofHosts = 20
+Group2.initialRegion = R2
+Group2.originalRegion = R2
+Group2.attackType = %%Experiment.attackType%%
+Group2.maliciousRatio = 0.30
+Group2.homeRegionBounds = %%Region2.bounds%%
+
+
+## ------------------------------------------------------------------
+## Message / event generation
+## The interval below is the baseline message generation interval.
+## Replace MessageEventGenerator with a custom disaster event generator
+## when that class is available.
+## ------------------------------------------------------------------
+Events.nrof = 1
+Events1.class = MessageEventGenerator
+Events1.interval = 20,40
+Events1.size = 5k,20k
+Events1.hosts = 0,40
+Events1.prefix = EVT
+
+
+## ------------------------------------------------------------------
+## Disaster event application
+## ------------------------------------------------------------------
+disasterEventApp.type = DisasterEventApplication
+disasterEventApp.interval = 30
+disasterEventApp.offset = 0
+disasterEventApp.messageSize = 4k
+disasterEventApp.eventPrefix = DEVT
+disasterEventApp.destinationRange = 0,40
+disasterEventApp.seed = 20260430
+disasterEventApp.r1TrueProbability = 0.60
+disasterEventApp.r2TrueProbability = 0.80
+disasterEventApp.fanoutLimit = 40
+
+
+## ------------------------------------------------------------------
+## Movement model settings
+## World split into left half R1 and right half R2 by the region bounds above.
+## ------------------------------------------------------------------
+MovementModel.rngSeed = 7
+MovementModel.worldSize = 4000,3000
+MovementModel.warmup = 500
+
+
+## ------------------------------------------------------------------
+## Reports
+## Enable CustomTrustReport and write output under a scenario-specific
+## directory for easier batch experiment management.
+## ------------------------------------------------------------------
+Report.nrofReports = 2
+Report.warmup = 0
+Report.reportDir = reports/UAVTrust_M%%Experiment.maliciousRatio%%_E%%Experiment.environmentStrength%%_A%%Experiment.attackType%%/
+Report.report1 = CustomTrustReport
+Report.report2 = MessageStatsReport
+
+CustomTrustReport.output = reports/UAVTrust_M%%Experiment.maliciousRatio%%_E%%Experiment.environmentStrength%%_A%%Experiment.attackType%%/trust_state.csv
+CustomTrustReport.leaderHistoryOutput = reports/UAVTrust_M%%Experiment.maliciousRatio%%_E%%Experiment.environmentStrength%%_A%%Experiment.attackType%%/leader_history.csv
+
+
+## ------------------------------------------------------------------
+## Optimization settings
+## ------------------------------------------------------------------
+Optimization.cellSizeMult = 5
+Optimization.randomizeUpdateOrder = true
+
+
+## ------------------------------------------------------------------
+## Optional GUI settings
+## ------------------------------------------------------------------
+GUI.EventLogPanel.nrofEvents = 100

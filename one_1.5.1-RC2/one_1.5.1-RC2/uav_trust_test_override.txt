@@ -1,0 +1,5 @@
+Scenario.name = UAVTrust_test
+Scenario.endTime = 120
+Report.reportDir = reports/UAVTrust_test/
+CustomTrustReport.output = reports/UAVTrust_test/trust_state.csv
+CustomTrustReport.leaderHistoryOutput = reports/UAVTrust_test/leader_history.csv
